@@ -1,0 +1,256 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }} | Haven & Home{% endblock %}
+
+{% block extra_head %}
+<style>
+    .detail-page { background: #faf8fb; min-height: 70vh; }
+    .product-main-img { width: 100%; border-radius: 1rem; aspect-ratio: 1 / 1.1; object-fit: cover; }
+    .thumb-img { width: 5rem; height: 5rem; object-fit: cover; border-radius: .5rem; cursor: pointer; border: 2px solid transparent; transition: border-color .15s; }
+    .thumb-img.active, .thumb-img:hover { border-color: #176f61; }
+    .product-category { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: #72796f; }
+    .product-name { font-size: clamp(1.6rem, 3vw, 2.5rem); letter-spacing: -.04em; line-height: 1.1; }
+    .rating-stars { color: #b68b37; }
+    .price-tag { font-size: 1.6rem; font-weight: 700; }
+    .price-original { font-size: 1rem; color: #72796f; text-decoration: line-through; }
+    .price-badge { background: #c0392b; color: #fff; font-size: .7rem; font-weight: 700; border-radius: 1rem; padding: .2rem .55rem; letter-spacing: .04em; }
+    .stock-pill { font-size: .72rem; border-radius: 1rem; padding: .22rem .65rem; font-weight: 600; }
+    .stock-in { background: #d1ead5; color: #176f61; }
+    .stock-low { background: #fef3cd; color: #856404; }
+    .stock-out { background: #fde8e8; color: #c0392b; }
+    .qty-box { border: 1px solid #ddd; border-radius: .5rem; display: flex; align-items: center; width: fit-content; }
+    .qty-box button { background: none; border: none; color: #333; font-size: 1.1rem; line-height: 1; padding: .4rem .75rem; cursor: pointer; transition: color .15s; }
+    .qty-box button:hover { color: #176f61; }
+    .qty-box input { border: none; text-align: center; width: 3rem; font-weight: 600; font-size: .9rem; }
+    .feature-list li { font-size: .84rem; padding: .3rem 0; }
+    .feature-list .bi { color: #176f61; margin-right: .45rem; }
+    .section-divider { border-color: #eae7eb; }
+    .related-card { text-decoration: none; color: inherit; display: block; }
+    .related-img { aspect-ratio: 1; object-fit: cover; border-radius: .6rem; transition: transform .3s; }
+    .related-card:hover .related-img { transform: scale(1.04); }
+    .detail-tab .nav-link { color: #72796f; font-size: .84rem; font-weight: 500; border-bottom: 2px solid transparent; border-radius: 0; padding: .6rem 1rem .6rem 0; }
+    .detail-tab .nav-link.active { color: #176f61; border-bottom-color: #176f61; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="detail-page py-4 py-lg-5">
+  <div class="container">
+    <!-- Breadcrumb -->
+    <nav class="small text-secondary mb-4" aria-label="Breadcrumb">
+        <a class="text-decoration-none" href="{% url 'home' %}">Home</a>
+        <span class="mx-2">/</span>
+        <a class="text-decoration-none" href="{% url 'shop_all' %}">Shop</a>
+        <span class="mx-2">/</span>
+        <a class="text-decoration-none" href="{% url 'shop_all' %}?category={{ product.category }}">{{ product.category }}</a>
+        <span class="mx-2">/</span>
+        <span aria-current="page">{{ product.name }}</span>
+    </nav>
+
+    <div class="row g-4 g-lg-5">
+        <!-- Left: Image gallery -->
+        <div class="col-lg-6">
+            <div class="position-relative">
+                <img id="main-product-img"
+                     class="product-main-img"
+                     src="https://images.unsplash.com/{{ product.image }}?auto=format&fit=crop&w=900&q=85"
+                     alt="{{ product.name }}">
+                {% if product.badge %}
+                <span class="position-absolute top-0 start-0 m-3 badge text-bg-dark">{{ product.badge }}</span>
+                {% endif %}
+                {% if product.discount_pct > 0 %}
+                <span class="position-absolute top-0 end-0 m-3 price-badge">-{{ product.discount_pct }}%</span>
+                {% endif %}
+            </div>
+            <!-- Thumbnails (same image shown 3x as demo) -->
+            <div class="d-flex gap-2 mt-3 flex-wrap">
+                <img class="thumb-img active" src="https://images.unsplash.com/{{ product.image }}?auto=format&fit=crop&w=200&q=75" alt="View 1">
+                <img class="thumb-img" src="https://images.unsplash.com/{{ product.image }}?auto=format&fit=crop&w=200&q=60&flip=h" alt="View 2">
+                <img class="thumb-img" src="https://images.unsplash.com/{{ product.image }}?auto=format&fit=crop&w=200&q=60&sat=-20" alt="View 3">
+            </div>
+        </div>
+
+        <!-- Right: Product info -->
+        <div class="col-lg-6 py-lg-2">
+            <p class="product-category mb-2">{{ product.category }} &middot; {{ product.room }}</p>
+            <h1 class="product-name mb-3">{{ product.name }}</h1>
+
+            <!-- Rating -->
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="rating-stars">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= product.rating %}
+                            <i class="bi bi-star-fill"></i>
+                        {% else %}
+                            <i class="bi bi-star"></i>
+                        {% endif %}
+                    {% endfor %}
+                </span>
+                <span class="small text-secondary">{{ product.rating }}/5 ({{ product.review_count }} reviews)</span>
+            </div>
+
+            <!-- Price -->
+            <div class="d-flex align-items-center gap-3 mb-3">
+                {% if product.discount_price %}
+                    <span class="price-tag price-sale">${{ product.discount_price|floatformat:2 }}</span>
+                    <span class="price-original">${{ product.price|floatformat:2 }}</span>
+                    <span class="price-badge">Save {{ product.discount_pct }}%</span>
+                {% else %}
+                    <span class="price-tag">${{ product.price|floatformat:2 }}</span>
+                {% endif %}
+            </div>
+
+            <!-- Stock status -->
+            <div class="mb-3">
+                {% if product.stock_status == 'in_stock' %}
+                    <span class="stock-pill stock-in"><i class="bi bi-check-circle-fill me-1"></i>In stock</span>
+                {% elif product.stock_status == 'low_stock' %}
+                    <span class="stock-pill stock-low"><i class="bi bi-exclamation-circle-fill me-1"></i>Only {{ product.stock_count }} left</span>
+                {% else %}
+                    <span class="stock-pill stock-out"><i class="bi bi-x-circle-fill me-1"></i>Out of stock</span>
+                {% endif %}
+            </div>
+
+            <p class="text-secondary lh-lg mb-4" style="font-size:.9rem">{{ product.description }}</p>
+
+            <!-- Color & Material -->
+            <div class="d-flex gap-4 mb-4 small">
+                <div><span class="text-secondary">Color</span><br><strong>{{ product.color }}</strong></div>
+                <div><span class="text-secondary">Material</span><br><strong>{{ product.material }}</strong></div>
+            </div>
+
+            <!-- Quantity + Add to Cart -->
+            {% if product.stock_status != 'out_of_stock' %}
+            <form action="{% url 'add_to_cart' %}" method="post" data-cart-form data-product-name="{{ product.name }}">
+                {% csrf_token %}
+                <input type="hidden" name="product_id" value="{{ product.slug }}">
+                <input type="hidden" name="next" value="{{ request.path }}">
+
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="qty-box">
+                        <button type="button" onclick="changeQty(-1)" aria-label="Decrease quantity"><i class="bi bi-dash"></i></button>
+                        <input type="number" id="qty-input" name="quantity" value="1" min="1" max="99" aria-label="Quantity">
+                        <button type="button" onclick="changeQty(1)" aria-label="Increase quantity"><i class="bi bi-plus"></i></button>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mb-3 flex-wrap">
+                    <button class="btn btn-sage rounded-pill px-4 py-2 flex-grow-1" type="submit">
+                        <i class="bi bi-bag-plus me-2"></i>Add to bag
+                    </button>
+                    <!-- Wishlist toggle -->
+                    <form action="{% url 'toggle_wishlist' product.slug %}" method="post" style="margin:0">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.path }}">
+                        <button type="submit" class="btn btn-outline-secondary rounded-pill px-3 py-2 wishlist-form-btn {% if in_wishlist %}active{% endif %}" aria-label="{% if in_wishlist %}Remove from wishlist{% else %}Add to wishlist{% endif %}">
+                            <i class="bi {% if in_wishlist %}bi-heart-fill text-danger{% else %}bi-heart{% endif %}"></i>
+                        </button>
+                    </form>
+                </div>
+            </form>
+            {% else %}
+            <button class="btn btn-secondary rounded-pill px-4 py-2 w-100 mb-3" disabled>Out of stock</button>
+            {% endif %}
+
+            <!-- Features -->
+            <ul class="feature-list list-unstyled border-top pt-3">
+                <li><i class="bi bi-truck"></i>Free shipping on orders over $100</li>
+                <li><i class="bi bi-arrow-repeat"></i>30-day hassle-free returns</li>
+                <li><i class="bi bi-shield-check"></i>1-year quality guarantee</li>
+                <li><i class="bi bi-box-seam"></i>Sustainably packaged</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Tabs: Details / Reviews / Shipping -->
+    <div class="mt-5">
+        <ul class="nav detail-tab border-bottom mb-4" id="detailTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-details">Details</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-reviews">Reviews ({{ product.review_count }})</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-shipping">Shipping & Returns</button>
+            </li>
+        </ul>
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="tab-details">
+                <div class="row g-4">
+                    <div class="col-md-8">
+                        {% if product.long_description %}
+                            <p class="lh-lg text-secondary">{{ product.long_description }}</p>
+                        {% else %}
+                            <p class="lh-lg text-secondary">{{ product.description }} This piece has been thoughtfully designed with durable materials and enduring craftsmanship in mind. Ideal for the {{ product.room }} and made from {{ product.material }}.</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <table class="table table-sm table-borderless small">
+                            <tr><th class="text-secondary fw-normal">Category</th><td>{{ product.category }}</td></tr>
+                            <tr><th class="text-secondary fw-normal">Room</th><td>{{ product.room }}</td></tr>
+                            <tr><th class="text-secondary fw-normal">Color</th><td>{{ product.color }}</td></tr>
+                            <tr><th class="text-secondary fw-normal">Material</th><td>{{ product.material }}</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="tab-reviews">
+                {% if product.review_count > 0 %}
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="stat-card p-4">
+                            <div class="text-warning mb-2" style="font-size:1.5rem">★★★★★</div>
+                            <p class="lh-lg small">"Exactly what I was looking for. Well-made and worth every penny."</p>
+                            <p class="small fw-semibold mb-0">Verified customer</p>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-secondary small">No reviews yet. Be the first to share your thoughts!</p>
+                {% endif %}
+            </div>
+            <div class="tab-pane fade" id="tab-shipping">
+                <ul class="list-unstyled small text-secondary lh-lg d-grid gap-2">
+                    <li><i class="bi bi-truck me-2 text-success"></i>Free standard shipping on orders over $100. Otherwise $8.00 flat rate.</li>
+                    <li><i class="bi bi-calendar me-2 text-success"></i>Estimated delivery: 3–5 business days.</li>
+                    <li><i class="bi bi-arrow-repeat me-2 text-success"></i>Returns accepted within 30 days of delivery, unused and in original packaging.</li>
+                    <li><i class="bi bi-envelope me-2 text-success"></i>Contact us to initiate a return or exchange.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related products -->
+    {% if related %}
+    <div class="mt-5">
+        <h2 class="h5 fw-bold mb-4">You might also like</h2>
+        <div class="row g-3 g-lg-4">
+            {% for rp in related %}
+            <div class="col-6 col-md-3">
+                <a class="related-card" href="{{ rp.get_absolute_url }}">
+                    <div class="overflow-hidden rounded-3 mb-2">
+                        <img class="related-img w-100" src="https://images.unsplash.com/{{ rp.image }}?auto=format&fit=crop&w=400&q=75" alt="{{ rp.name }}" loading="lazy">
+                    </div>
+                    <p class="fw-semibold mb-1" style="font-size:.85rem">{{ rp.name }}</p>
+                    <p class="text-secondary mb-0" style="font-size:.78rem">${{ rp.effective_price|floatformat:2 }}</p>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function changeQty(delta) {
+    const input = document.getElementById('qty-input');
+    const v = Math.max(1, Math.min(99, parseInt(input.value || 1) + delta));
+    input.value = v;
+}
+</script>
+{% endblock %}

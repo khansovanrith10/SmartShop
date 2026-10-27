@@ -1,0 +1,44 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Payment instructions | Haven & Home{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+    <section class="mx-auto text-center" style="max-width:620px">
+        <div class="display-4 text-success"><i class="bi bi-receipt"></i></div>
+        <p class="eyebrow mt-3 mb-2">Order received · Payment pending</p>
+        <h1 class="h2">Thank you, {{ order.first_name }}.</h1>
+        <p class="text-secondary">Order <strong>{{ order.id }}</strong> is awaiting your KHQR transfer.</p>
+        <div class="card border-0 shadow-sm text-start mt-4">
+            <div class="card-body p-4">
+                <h2 class="h6 fw-bold">KHQR payment instructions</h2>
+                <div class="text-center my-3">
+                    <img class="img-fluid rounded" style="max-width: 280px" src="{% static 'app/khqr-payment.png' %}" alt="KHQR payment code for recipient KHAN SOVANRITH">
+                </div>
+                <ol class="small text-secondary">
+                    <li>Scan the QR code with Bakong or a compatible banking app.</li>
+                    <li>Enter <strong>${{ order.total|floatformat:2 }} USD</strong> as the payment amount.</li>
+                    <li>Verify the recipient name is <strong>KHAN SOVANRITH</strong> before confirming.</li>
+                    <li>Keep your transfer receipt. The merchant will verify it and update your order.</li>
+                </ol>
+                <div class="alert alert-warning text-start small mt-3" role="alert">
+                    <strong>Payment has not been verified.</strong> This static QR does not confirm a transfer or include your order amount. Do not pay if the recipient or currency shown in your banking app does not match.
+                </div>
+                <h2 class="h6 fw-bold">Order summary</h2>
+                {% for item in order.items.all %}
+                <div class="d-flex justify-content-between gap-3 py-2 border-bottom small">
+                    <span>{{ item.product_name }} × {{ item.quantity }}</span>
+                    <span>${{ item.unit_price|floatformat:2 }}</span>
+                </div>
+                {% endfor %}
+                <div class="d-flex justify-content-between small mt-3"><span>Subtotal</span><span>${{ order.subtotal|floatformat:2 }}</span></div>
+                <div class="d-flex justify-content-between small mt-2"><span>Shipping</span><span>${{ order.shipping|floatformat:2 }}</span></div>
+                <div class="d-flex justify-content-between fw-bold mt-3"><span>Total (USD)</span><span>${{ order.total|floatformat:2 }}</span></div>
+                <p class="small text-secondary mt-3 mb-0">Payment status: {{ order.payment.get_status_display }} · Order status: {{ order.get_status_display }}</p>
+            </div>
+        </div>
+        <a class="btn btn-success rounded-pill px-4 mt-4" href="{% url 'shop_all' %}">Continue shopping</a>
+    </section>
+</main>
+{% endblock %}

@@ -1,0 +1,372 @@
+{% extends "layout.html" %}
+
+{% block title %}Shop All | Haven & Home{% endblock %}
+
+{% block extra_head %}
+<style>
+    .catalog-page { background: #fbf9fc; min-height: 100vh; }
+    .catalog-breadcrumb { color: #777b7a; font-size: .76rem; }
+    .catalog-title { font-family: "DM Sans", sans-serif; font-size: clamp(1.7rem, 3vw, 2.2rem); font-weight: 700; letter-spacing: -.055em; }
+    .catalog-intro { color: #686e6a; font-size: .87rem; max-width: 610px; }
+    .catalog-shell { background: #f3f1f5; border-radius: 1rem; }
+    .filter-panel { background: #fff; border: 1px solid #eeebf0; border-radius: .8rem; }
+    .filter-title { font-size: .72rem; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+    .filter-link { color: #545a57; font-size: .79rem; text-decoration: none; }
+    .filter-link:hover, .filter-link.active { color: #167566; font-weight: 700; }
+    .filter-check { accent-color: #167566; }
+    .filter-divider { border-color: #efedf0; opacity: 1; }
+    .filter-chip { background: #fff; border: 1px solid #e8e5e9; border-radius: 2rem; color: #4a514d; font-size: .75rem; white-space: nowrap; }
+    .filter-chip.active, .filter-chip:hover { background: #e3f0ed; border-color: #b6d2cb; color: #176f61; }
+    .catalog-select { border-color: #e8e5e9; font-size: .76rem; min-width: 145px; }
+    .catalog-product { background: #fff; border: 1px solid #efedf0; border-radius: .75rem; color: inherit; overflow: hidden; text-decoration: none; transition: box-shadow .2s, transform .2s; }
+    .catalog-product:hover { box-shadow: 0 .45rem 1.4rem #27332d12; color: inherit; transform: translateY(-2px); }
+    .catalog-product[hidden] { display: none !important; }
+    .catalog-photo-wrap { background: #f0eeea; overflow: hidden; position: relative; }
+    .catalog-photo { aspect-ratio: 1 / 1.04; display: block; object-fit: cover; transition: transform .4s; width: 100%; }
+    .catalog-product:hover .catalog-photo { transform: scale(1.035); }
+    .product-badge { background: #fff; border-radius: .2rem; color: #545b56; font-size: .52rem; font-weight: 700; left: .55rem; letter-spacing: .06em; padding: .3rem .42rem; position: absolute; top: .55rem; }
+    .quick-add { align-items: center; background: #fff; border: 1px solid #e5e2e7; border-radius: 50%; bottom: .55rem; color: #34443c; display: inline-flex; height: 2rem; justify-content: center; position: absolute; right: .55rem; width: 2rem; }
+    .quick-add:hover { background: #176f61; border-color: #176f61; color: #fff; }
+    .wishlist-btn { position: absolute; top: .5rem; right: .5rem; background: rgba(255,255,255,.85); border: none; border-radius: 50%; width: 1.9rem; height: 1.9rem; display: flex; align-items: center; justify-content: center; font-size: .9rem; color: #aaa; cursor: pointer; transition: color .15s, background .15s; backdrop-filter: blur(4px); z-index:1; }
+    .wishlist-btn:hover, .wishlist-btn.active { color: #e74c3c; background: #fff; }
+    .catalog-product-title { font-size: .78rem; font-weight: 700; line-height: 1.35; }
+    .catalog-product-description { color: #777d79; font-size: .67rem; min-height: 1.1rem; }
+    .catalog-price { font-size: .78rem; font-weight: 700; }
+    .catalog-rating { color: #b68b37; font-size: .68rem; }
+    .swatch { border: 1px solid #dad7d9; border-radius: 50%; cursor: pointer; height: 1.1rem; padding: 0; width: 1.1rem; }
+    .swatch.active { outline: 2px solid #167566; outline-offset: 2px; }
+    .maker-note { background: #fff; border: 1px solid #eeebf0; border-radius: .75rem; }
+    .maker-icon { align-items: center; background: #e3f0ed; border-radius: .6rem; color: #176f61; display: flex; flex: 0 0 2.6rem; height: 2.6rem; justify-content: center; }
+    .catalog-footer { color: #747a76; font-size: .73rem; }
+    .view-toggle { border: 1px solid #e8e5e9; color: #6d736f; }
+    .view-toggle.active { background: #176f61; border-color: #176f61; color: #fff; }
+    .catalog-grid.list-view .product-column { width: 100%; }
+    .catalog-grid.list-view .catalog-product { align-items: center; display: flex; }
+    .catalog-grid.list-view .catalog-photo-wrap { flex: 0 0 115px; }
+    .catalog-grid.list-view .catalog-photo { aspect-ratio: 1 / 1; }
+    .catalog-grid.list-view .catalog-product-body { flex-grow: 1; }
+    /* Search highlight banner */
+    .search-results-banner { background: #e3f0ed; border-radius: .6rem; font-size: .83rem; }
+    @media (max-width: 575.98px) {
+        .catalog-grid { --bs-gutter-x: .6rem; --bs-gutter-y: .7rem; }
+        .catalog-select { min-width: 125px; }
+        .catalog-grid.list-view .catalog-photo-wrap { flex-basis: 90px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="catalog-page py-4 py-lg-5">
+    <div class="container">
+        <nav class="catalog-breadcrumb mb-3" aria-label="Breadcrumb">
+            <a class="text-decoration-none" href="{% url 'home' %}">Home</a><span class="mx-2">/</span><span class="text-secondary">Shop</span><span class="mx-2">/</span><span aria-current="page">All products</span>
+        </nav>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <p class="eyebrow mb-2">Made for everyday living</p>
+                <h1 class="catalog-title mb-2">All Goods &amp; Essentials</h1>
+                <p class="catalog-intro mb-0">Thoughtfully designed objects for home, wear, and wellbeing.</p>
+            </div>
+            <span class="badge rounded-pill text-bg-light border px-3 py-2"><i class="bi bi-box-seam me-1"></i>{{ products|length }} thoughtfully made goods</span>
+        </div>
+
+        {% if search_q %}
+        <div class="search-results-banner px-3 py-2 mb-3 d-flex align-items-center gap-2">
+            <i class="bi bi-search text-success"></i>
+            Results for <strong>"{{ search_q }}"</strong> — {{ products|length }} found
+            <a href="{% url 'shop_all' %}" class="ms-auto small text-success text-decoration-none">Clear search ×</a>
+        </div>
+        {% endif %}
+
+        <div class="catalog-shell p-2 p-lg-3">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 px-1 px-lg-2 py-2 mb-2">
+                <div class="d-flex flex-wrap gap-2" role="group" aria-label="Quick category filters">
+                    <button class="btn filter-chip active px-3 py-2" type="button" data-category="all">All</button>
+                    <button class="btn filter-chip px-3 py-2" type="button" data-category="Home Decor">Home Decor</button>
+                    <button class="btn filter-chip px-3 py-2" type="button" data-category="Apparel">Apparel</button>
+                    <button class="btn filter-chip px-3 py-2" type="button" data-category="Kitchen &amp; Dining">Kitchen &amp; Dining</button>
+                    <button class="btn filter-chip px-3 py-2" type="button" data-category="Bags &amp; Accessories">Accessories</button>
+                </div>
+                <div class="d-flex align-items-center gap-2 ms-auto">
+                    <label class="small text-secondary d-none d-sm-inline" for="sort-products">Sort by</label>
+                    <select class="form-select form-select-sm catalog-select" id="sort-products" aria-label="Sort products">
+                        <option value="featured">Featured</option>
+                        <option value="price-low">Price: low to high</option>
+                        <option value="price-high">Price: high to low</option>
+                        <option value="name">Name: A to Z</option>
+                        <option value="rating">Top rated</option>
+                    </select>
+                    <div class="btn-group btn-group-sm d-none d-md-flex" role="group" aria-label="Layout">
+                        <button class="btn view-toggle active" type="button" data-view="grid" aria-label="Grid view"><i class="bi bi-grid-3x3-gap"></i></button>
+                        <button class="btn view-toggle" type="button" data-view="list" aria-label="List view"><i class="bi bi-list-ul"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-2 g-lg-3">
+                <aside class="col-lg-3">
+                    <div class="filter-panel p-3 p-lg-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="filter-title mb-0"><i class="bi bi-sliders me-2"></i>Refine</h2>
+                            <button class="btn btn-link btn-sm p-0 text-secondary text-decoration-none" id="clear-filters" type="button">Clear all</button>
+                        </div>
+                        <hr class="filter-divider my-3">
+                        <fieldset class="mb-3">
+                            <legend class="filter-title mb-2">Room</legend>
+                            <div class="d-grid gap-2">
+                                <label class="filter-link"><input class="form-check-input filter-check me-2 room-filter" type="checkbox" value="Living" {% if room_filter == "Living" %}checked{% endif %}>Living</label>
+                                <label class="filter-link"><input class="form-check-input filter-check me-2 room-filter" type="checkbox" value="Bedroom" {% if room_filter == "Bedroom" %}checked{% endif %}>Bedroom</label>
+                                <label class="filter-link"><input class="form-check-input filter-check me-2 room-filter" type="checkbox" value="Dining" {% if room_filter == "Dining" %}checked{% endif %}>Dining</label>
+                                <label class="filter-link"><input class="form-check-input filter-check me-2 room-filter" type="checkbox" value="Entryway" {% if room_filter == "Entryway" %}checked{% endif %}>Entryway</label>
+                            </div>
+                        </fieldset>
+                        <hr class="filter-divider my-3">
+                        <fieldset class="mb-3">
+                            <legend class="filter-title mb-2">Categories</legend>
+                            <div class="d-grid gap-2">
+                                <label class="filter-link"><input class="form-check-input filter-check me-2 category-filter" type="checkbox" value="Home Decor">Home Decor</label>
+                                <label class="filter-link"><input class="form-check-input filter-check me-2 category-filter" type="checkbox" value="Kitchen &amp; Dining">Tableware &amp; Kitchen</label>
+                                <label class="filter-link"><input class="form-check-input filter-check me-2 category-filter" type="checkbox" value="Apparel">Apparel &amp; Textiles</label>
+                                <label class="filter-link"><input class="form-check-input filter-check me-2 category-filter" type="checkbox" value="Bags &amp; Accessories">Bags &amp; Accessories</label>
+                            </div>
+                        </fieldset>
+                        <hr class="filter-divider my-3">
+                        <fieldset class="mb-3">
+                            <legend class="filter-title mb-2">Price range</legend>
+                            <div class="d-flex gap-2 align-items-center">
+                                <label class="visually-hidden" for="price-min">Min price</label>
+                                <input class="form-control form-control-sm" id="price-min" type="number" min="0" placeholder="$ Min">
+                                <span class="text-secondary">–</span>
+                                <label class="visually-hidden" for="price-max">Max price</label>
+                                <input class="form-control form-control-sm" id="price-max" type="number" min="0" placeholder="$ Max">
+                            </div>
+                        </fieldset>
+                        <hr class="filter-divider my-3">
+                        <fieldset class="mb-3">
+                            <legend class="filter-title mb-2">Color</legend>
+                            <div class="d-flex flex-wrap gap-3">
+                                <button class="swatch" style="background:#d8cbb2" type="button" data-color="Natural" aria-label="Natural"></button>
+                                <button class="swatch" style="background:#f1eee8" type="button" data-color="Sand" aria-label="Sand"></button>
+                                <button class="swatch" style="background:#9a755d" type="button" data-color="Brown" aria-label="Brown"></button>
+                                <button class="swatch" style="background:#71806a" type="button" data-color="Green" aria-label="Green"></button>
+                                <button class="swatch" style="background:#bd775e" type="button" data-color="Terracotta" aria-label="Terracotta"></button>
+                            </div>
+                        </fieldset>
+                        <hr class="filter-divider my-3">
+                        <fieldset class="mb-3">
+                            <legend class="filter-title mb-2">Natural materials</legend>
+                            <div class="d-grid gap-2">
+                                <label class="filter-link"><input class="form-check-input filter-check me-2 material-filter" type="checkbox" value="Organic cotton">Organic cotton</label>
+                                <label class="filter-link"><input class="form-check-input filter-check me-2 material-filter" type="checkbox" value="Stoneware">Stoneware</label>
+                                <label class="filter-link"><input class="form-check-input filter-check me-2 material-filter" type="checkbox" value="Natural wax">Natural wax</label>
+                                <label class="filter-link"><input class="form-check-input filter-check me-2 material-filter" type="checkbox" value="Olivewood">Olivewood</label>
+                                <label class="filter-link"><input class="form-check-input filter-check me-2 material-filter" type="checkbox" value="Recycled cotton">Recycled materials</label>
+                            </div>
+                        </fieldset>
+                        <hr class="filter-divider my-3">
+                        <fieldset>
+                            <legend class="filter-title mb-2">Availability</legend>
+                            <label class="filter-link"><input class="form-check-input filter-check me-2" id="in-stock-only" type="checkbox">In stock only</label>
+                        </fieldset>
+                        <div class="maker-note d-flex gap-2 p-3 mt-4">
+                            <div class="maker-icon"><i class="bi bi-flower1"></i></div>
+                            <div><p class="small fw-bold mb-1">LittleFarm Crafts</p><p class="text-secondary mb-0" style="font-size:.68rem">Small-batch makers, mindful materials, and goods with a story.</p></div>
+                        </div>
+                    </div>
+                </aside>
+
+                <section class="col-lg-9" aria-label="Products">
+                    <div class="row g-2 g-md-3 catalog-grid" id="product-grid">
+                        {% for product in products %}
+                        <div class="col-6 col-md-4 col-xl-3 product-column"
+                             data-category="{{ product.category }}"
+                             data-room="{{ product.room }}"
+                             data-price="{{ product.price|floatformat:0 }}"
+                             data-name="{{ product.name|lower }}"
+                             data-color="{{ product.color }}"
+                             data-material="{{ product.material }}"
+                             data-rating="{{ product.rating }}"
+                             data-stock="true">
+                            <article class="catalog-product h-100">
+                                <div class="catalog-photo-wrap">
+                                    <a href="{{ product.get_absolute_url }}">
+                                        <img class="catalog-photo" src="https://images.unsplash.com/{{ product.image }}?auto=format&fit=crop&w=600&q=80" alt="{{ product.name }}" loading="lazy">
+                                    </a>
+                                    {% if product.badge %}<span class="product-badge">{{ product.badge }}</span>{% endif %}
+                                    {% if product.discount_price %}<span class="product-badge" style="top:auto;bottom:.55rem;background:#c0392b;color:#fff">-{{ product.discount_pct }}%</span>{% endif %}
+                                    <form action="{% url 'add_to_cart' %}" method="post" data-cart-form data-product-name="{{ product.name }}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="product_id" value="{{ product.slug }}">
+                                        <button class="quick-add" type="submit" aria-label="Add {{ product.name }} to bag" title="Add to bag"><i class="bi bi-plus-lg"></i></button>
+                                    </form>
+                                    <!-- Wishlist -->
+                                    <form action="{% url 'toggle_wishlist' product.slug %}" method="post" style="position:absolute;top:.5rem;left:.5rem;margin:0">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                        <button type="submit" class="wishlist-btn {% if product.slug in wishlist_slugs %}active{% endif %}" aria-label="{% if product.slug in wishlist_slugs %}Remove from wishlist{% else %}Add to wishlist{% endif %}">
+                                            <i class="bi {% if product.slug in wishlist_slugs %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                                <a href="{{ product.get_absolute_url }}" class="text-decoration-none" style="color:inherit">
+                                <div class="catalog-product-body p-2 p-md-3">
+                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                                        <span class="text-secondary text-uppercase" style="font-size:.57rem;letter-spacing:.07em">{{ product.category }}</span>
+                                        <span class="catalog-rating"><i class="bi bi-star-fill"></i> {{ product.rating }}</span>
+                                    </div>
+                                    <h3 class="catalog-product-title mb-1">{{ product.name }}</h3>
+                                    <p class="catalog-product-description mb-2">{{ product.description }}</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            {% if product.discount_price %}
+                                                <span class="catalog-price" style="color:#c0392b">${{ product.discount_price|floatformat:0 }}</span>
+                                                <span class="text-secondary text-decoration-line-through ms-1" style="font-size:.7rem">${{ product.price|floatformat:0 }}</span>
+                                            {% else %}
+                                                <span class="catalog-price">${{ product.price|floatformat:0 }}.00</span>
+                                            {% endif %}
+                                        </div>
+                                        <form action="{% url 'add_to_cart' %}" method="post" data-cart-form data-product-name="{{ product.name }}" onclick="event.stopPropagation()">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="product_id" value="{{ product.slug }}">
+                                            <button class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-1" type="submit" style="font-size:.65rem"><i class="bi bi-plus-lg me-1"></i>Add</button>
+                                        </form>
+                                    </div>
+                                </div>
+                                </a>
+                            </article>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="text-center py-5 d-none" id="no-products">
+                        <i class="bi bi-search fs-2 text-secondary"></i>
+                        <p class="fw-semibold mt-2 mb-1">No goods found</p>
+                        <p class="text-secondary small mb-0">Try changing your search or clearing some filters.</p>
+                    </div>
+
+                    <div class="maker-note d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 p-3 p-lg-4 mt-3" id="maker-note">
+                        <div><p class="eyebrow mb-1">Crafted slowly. Made to stay.</p><h2 class="h6 fw-bold mb-1">Every item in our archive is made to last.</h2><p class="small text-secondary mb-0">We partner with small-batch makers using thoughtful materials.</p></div>
+                        <a class="btn btn-sm btn-outline-success rounded-pill flex-shrink-0 px-3" href="#">Meet the makers <i class="bi bi-arrow-right ms-1"></i></a>
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 py-3 catalog-footer">
+                        <span id="results-count" aria-live="polite">Showing {{ products|length }} of {{ products|length }} results</span>
+                        <nav aria-label="Product pages"><ul class="pagination pagination-sm mb-0">
+                            <li class="page-item disabled"><a class="page-link" href="#" aria-label="Previous"><i class="bi bi-chevron-left"></i></a></li>
+                            <li class="page-item active"><a class="page-link" href="#" aria-current="page">1</a></li>
+                            <li class="page-item disabled"><a class="page-link" href="#" aria-label="Next"><i class="bi bi-chevron-right"></i></a></li>
+                        </ul></nav>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(() => {
+    const grid = document.getElementById("product-grid");
+    const cards = [...grid.querySelectorAll(".product-column")];
+    const featuredOrder = [...cards];
+    const count = document.getElementById("results-count");
+    const noProducts = document.getElementById("no-products");
+    const categoryChecks = [...document.querySelectorAll(".category-filter")];
+    const roomChecks = [...document.querySelectorAll(".room-filter")];
+    const materialChecks = [...document.querySelectorAll(".material-filter")];
+    let quickCategory = "all";
+    let selectedColor = "";
+
+    function updateProducts() {
+        const selectedCategories = categoryChecks.filter(i => i.checked).map(i => i.value);
+        const selectedRooms = roomChecks.filter(i => i.checked).map(i => i.value);
+        const selectedMaterials = materialChecks.filter(i => i.checked).map(i => i.value);
+        const min = Number(document.getElementById("price-min").value) || 0;
+        const maxValue = document.getElementById("price-max").value;
+        const max = maxValue ? Number(maxValue) : Infinity;
+        const stockOnly = document.getElementById("in-stock-only").checked;
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+            const categoryMatches = (quickCategory === "all" || card.dataset.category === quickCategory)
+                && (selectedCategories.length === 0 || selectedCategories.includes(card.dataset.category));
+            const roomMatches = selectedRooms.length === 0 || selectedRooms.includes(card.dataset.room);
+            const materialMatches = selectedMaterials.length === 0 || selectedMaterials.includes(card.dataset.material);
+            const colorMatches = !selectedColor || card.dataset.color === selectedColor;
+            const priceMatches = Number(card.dataset.price) >= min && Number(card.dataset.price) <= max;
+            const stockMatches = !stockOnly || card.dataset.stock === "true";
+            const visible = categoryMatches && roomMatches && materialMatches && colorMatches && priceMatches && stockMatches;
+            card.hidden = !visible;
+            if (visible) visibleCount++;
+        });
+
+        count.textContent = `Showing ${visibleCount} of ${cards.length} results`;
+        noProducts.classList.toggle("d-none", visibleCount > 0);
+    }
+
+    document.querySelectorAll(".filter-chip").forEach(button => {
+        button.addEventListener("click", () => {
+            quickCategory = button.dataset.category;
+            document.querySelectorAll(".filter-chip").forEach(chip => chip.classList.toggle("active", chip === button));
+            categoryChecks.forEach(input => { input.checked = false; });
+            updateProducts();
+        });
+    });
+
+    [...categoryChecks, ...roomChecks, ...materialChecks].forEach(input => input.addEventListener("change", updateProducts));
+    ["price-min", "price-max", "in-stock-only"].forEach(id => {
+        document.getElementById(id).addEventListener("input", updateProducts);
+        document.getElementById(id).addEventListener("change", updateProducts);
+    });
+
+    document.querySelectorAll(".swatch").forEach(swatch => {
+        swatch.addEventListener("click", () => {
+            selectedColor = selectedColor === swatch.dataset.color ? "" : swatch.dataset.color;
+            document.querySelectorAll(".swatch").forEach(item => item.classList.toggle("active", item.dataset.color === selectedColor));
+            updateProducts();
+        });
+    });
+
+    document.getElementById("sort-products").addEventListener("change", event => {
+        const sortBy = event.target.value;
+        const sorted = [...cards].sort((a, b) => {
+            if (sortBy === "price-low") return Number(a.dataset.price) - Number(b.dataset.price);
+            if (sortBy === "price-high") return Number(b.dataset.price) - Number(a.dataset.price);
+            if (sortBy === "name") return a.dataset.name.localeCompare(b.dataset.name);
+            if (sortBy === "rating") return Number(b.dataset.rating) - Number(a.dataset.rating);
+            return featuredOrder.indexOf(a) - featuredOrder.indexOf(b);
+        });
+        sorted.forEach(card => grid.appendChild(card));
+    });
+
+    document.querySelectorAll(".view-toggle").forEach(button => {
+        button.addEventListener("click", () => {
+            document.querySelectorAll(".view-toggle").forEach(item => item.classList.toggle("active", item === button));
+            grid.classList.toggle("list-view", button.dataset.view === "list");
+        });
+    });
+
+    document.getElementById("clear-filters").addEventListener("click", () => {
+        categoryChecks.forEach(i => { i.checked = false; });
+        roomChecks.forEach(i => { i.checked = false; });
+        materialChecks.forEach(i => { i.checked = false; });
+        document.getElementById("price-min").value = "";
+        document.getElementById("price-max").value = "";
+        document.getElementById("in-stock-only").checked = false;
+        document.getElementById("sort-products").value = "featured";
+        selectedColor = "";
+        quickCategory = "all";
+        document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+        document.querySelectorAll(".filter-chip").forEach((chip, index) => chip.classList.toggle("active", index === 0));
+        document.querySelectorAll(".view-toggle").forEach(b => b.classList.toggle("active", b.dataset.view === "grid"));
+        grid.classList.remove("list-view");
+        featuredOrder.forEach(card => grid.appendChild(card));
+        updateProducts();
+    });
+
+    updateProducts();
+})();
+</script>
+{% endblock %}

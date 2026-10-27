@@ -1,0 +1,139 @@
+{% extends "layout.html" %}
+
+{% block title %}Track Your Order | Haven & Home{% endblock %}
+
+{% block extra_head %}
+<style>
+    .tracking-page { background: #faf8fb; min-height: 70vh; }
+    .track-card { background: #fff; border: 1px solid #efedf0; border-radius: 1rem; }
+    .track-input { border-color: #ddd; border-radius: .6rem; font-size: .88rem; padding: .7rem 1rem; }
+    .track-input:focus { border-color: #72a89b; box-shadow: 0 0 0 .2rem #176f611a; }
+
+    /* Timeline */
+    .timeline { position: relative; padding-left: 2rem; }
+    .timeline::before { content: ''; position: absolute; left: .75rem; top: 0; bottom: 0; width: 2px; background: #eae7eb; }
+    .tl-item { position: relative; padding-bottom: 1.5rem; }
+    .tl-item:last-child { padding-bottom: 0; }
+    .tl-dot { position: absolute; left: -1.85rem; top: .15rem; width: 1.2rem; height: 1.2rem; border-radius: 50%; border: 2px solid #eae7eb; background: #fff; display: flex; align-items: center; justify-content: center; font-size: .55rem; }
+    .tl-dot.done { background: #176f61; border-color: #176f61; color: #fff; }
+    .tl-dot.active-dot { background: #fff; border-color: #176f61; box-shadow: 0 0 0 3px #176f6120; }
+    .tl-label { font-size: .82rem; font-weight: 600; color: #333; }
+    .tl-sub { font-size: .73rem; color: #72796f; }
+
+    .status-banner { border-radius: .75rem; }
+    .order-info-table td, .order-info-table th { font-size: .83rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tracking-page py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+
+        <div class="text-center mb-5">
+            <div class="display-4 text-success mb-3"><i class="bi bi-geo-alt"></i></div>
+            <h1 class="h2 fw-bold">Track Your Order</h1>
+            <p class="text-secondary">Enter your order ID and the email address you used at checkout.</p>
+        </div>
+
+        <!-- Lookup form -->
+        <div class="track-card p-4 p-md-5 mb-4">
+            <form method="get" action="{% url 'order_tracking' %}">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small" for="id_order_id">Order ID</label>
+                    {{ form.order_id }}
+                    {% for err in form.order_id.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-semibold small" for="id_email">Email address</label>
+                    {{ form.email }}
+                    {% for err in form.email.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                </div>
+                <button class="btn btn-sage w-100 rounded-pill py-2" type="submit"><i class="bi bi-search me-2"></i>Track order</button>
+            </form>
+        </div>
+
+        <!-- Error -->
+        {% if error %}
+        <div class="alert alert-danger rounded-3" role="alert">
+            <i class="bi bi-exclamation-circle me-2"></i>{{ error }}
+        </div>
+        {% endif %}
+
+        <!-- Result -->
+        {% if order %}
+        <div class="track-card p-4 p-md-5">
+            <!-- Status banner -->
+            <div class="status-banner p-3 mb-4 text-center bg-{{ order.status_color }} bg-opacity-10 border border-{{ order.status_color }} border-opacity-25">
+                <div class="fs-2 text-{{ order.status_color }} mb-1"><i class="bi bi-{{ order.status_icon }}"></i></div>
+                <h2 class="h5 fw-bold mb-1">{{ order.get_status_display }}</h2>
+                <p class="mb-0 small text-secondary">Order #{{ order.id }} &middot; Placed {{ order.created_at|date:"N j, Y" }}</p>
+            </div>
+
+            <!-- Progress timeline -->
+            <div class="timeline mb-4">
+                {% for step, label, icon in order_steps %}
+                <div class="tl-item">
+                    <div class="tl-dot {% if step == order.status %}active-dot{% elif step in completed_steps %}done{% endif %}">
+                        {% if step in completed_steps %}<i class="bi bi-check"></i>{% endif %}
+                    </div>
+                    <div class="tl-label">{{ label }}</div>
+                    <div class="tl-sub">{% if step == order.status %}Current status{% elif step in completed_steps %}Completed{% else %}Pending{% endif %}</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Customer & shipping info -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <h3 class="h6 fw-bold mb-2">Customer</h3>
+                    <table class="order-info-table table table-sm table-borderless mb-0">
+                        <tr><th class="text-secondary fw-normal ps-0">Name</th><td>{{ order.first_name }} {{ order.last_name }}</td></tr>
+                        <tr><th class="text-secondary fw-normal ps-0">Email</th><td>{{ order.email }}</td></tr>
+                        <tr><th class="text-secondary fw-normal ps-0">Phone</th><td>{{ order.phone }}</td></tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <h3 class="h6 fw-bold mb-2">Shipping to</h3>
+                    <table class="order-info-table table table-sm table-borderless mb-0">
+                        <tr><th class="text-secondary fw-normal ps-0">Address</th><td>{{ order.address }}</td></tr>
+                        <tr><th class="text-secondary fw-normal ps-0">City</th><td>{{ order.city }}</td></tr>
+                        <tr><th class="text-secondary fw-normal ps-0">Postal</th><td>{{ order.postal_code }}</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Items -->
+            <h3 class="h6 fw-bold mb-3">Order items</h3>
+            <div class="d-grid gap-2 mb-4">
+                {% for item in order.items.all %}
+                <div class="d-flex justify-content-between gap-3 py-2 border-bottom small align-items-center">
+                    <span>{{ item.product_name }} <span class="text-secondary">× {{ item.quantity }}</span></span>
+                    <span class="fw-semibold">${{ item.line_total|floatformat:2 }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Totals -->
+            <div class="d-flex justify-content-between small text-secondary mb-1"><span>Subtotal</span><span>${{ order.subtotal|floatformat:2 }}</span></div>
+            <div class="d-flex justify-content-between small text-secondary mb-2"><span>Shipping</span><span>{% if order.shipping == 0 %}FREE{% else %}${{ order.shipping|floatformat:2 }}{% endif %}</span></div>
+            <div class="d-flex justify-content-between fw-bold"><span>Total (USD)</span><span>${{ order.total|floatformat:2 }}</span></div>
+
+            <!-- Payment status -->
+            <div class="alert alert-secondary mt-3 small mb-0" role="alert">
+                <i class="bi bi-credit-card me-1"></i>
+                Payment: <strong>{{ order.payment.get_status_display }}</strong>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="text-center mt-4">
+            <a href="{% url 'shop_all' %}" class="btn btn-outline-secondary rounded-pill px-4"><i class="bi bi-arrow-left me-2"></i>Back to shop</a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

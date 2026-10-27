@@ -1,0 +1,224 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Checkout | Haven & Home{% endblock %}
+
+{% block extra_head %}
+<style>
+    .checkout-page { background: #faf8fb; min-height: 70vh; }
+    .checkout-step { align-items: center; color: #777d79; display: flex; font-size: .75rem; gap: .45rem; }
+    .checkout-step-number { align-items: center; background: #e8e7e9; border-radius: 50%; display: inline-flex; height: 1.65rem; justify-content: center; width: 1.65rem; }
+    .checkout-step.active { color: #176f61; font-weight: 700; }
+    .checkout-step.active .checkout-step-number { background: #176f61; color: white; }
+    .checkout-card, .order-card { background: #fff; border: 1px solid #eeebf0; border-radius: .8rem; }
+    .checkout-card h2, .order-card h2 { font-size: 1rem; font-weight: 700; }
+    .checkout-label { color: #535a56; font-size: .74rem; font-weight: 600; }
+    .checkout-input { background: #fbfafd; border-color: #efedf0; font-size: .8rem; min-height: 2.5rem; }
+    .checkout-input:focus { border-color: #72a89b; box-shadow: 0 0 0 .2rem #176f611a; }
+    .payment-method { border: 1px solid #e8e5e9; border-radius: .5rem; color: #68706b; font-size: .76rem; }
+    .payment-method.selected { background: #e3f0ed; border-color: #78aa9d; color: #176f61; font-weight: 700; }
+    .khqr-payment { background: #f7f5fa; border: 1px dashed #c9c2d0; border-radius: .75rem; }
+    .khqr-image { background: #fff; border-radius: .5rem; max-width: 12rem; width: 100%; }
+    .order-item-image { aspect-ratio: 1; border-radius: .45rem; object-fit: cover; width: 4.25rem; }
+    .order-item-name { font-size: .77rem; font-weight: 700; }
+    .order-item-meta { color: #777d79; font-size: .67rem; }
+    .order-item-price { font-size: .75rem; font-weight: 700; white-space: nowrap; }
+    .summary-line { color: #626a65; font-size: .77rem; }
+    .summary-total { border-top: 1px solid #eae7eb; font-size: .87rem; font-weight: 700; }
+    .demo-notice { background: #fff6df; border: 1px solid #f1dfaa; border-radius: .6rem; color: #75551b; font-size: .75rem; }
+    /* Qty controls in cart */
+    .cart-qty { display: flex; align-items: center; border: 1px solid #e0dde3; border-radius: .4rem; overflow: hidden; }
+    .cart-qty button { background: #f7f5fa; border: none; color: #444; font-size: .85rem; padding: .2rem .55rem; cursor: pointer; transition: background .12s; line-height: 1.4; }
+    .cart-qty button:hover { background: #e3f0ed; color: #176f61; }
+    .cart-qty span { min-width: 1.8rem; text-align: center; font-size: .78rem; font-weight: 700; }
+    @media (max-width: 575.98px) { .order-item-image { width: 3.5rem; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="checkout-page py-4 py-lg-5">
+    <div class="container">
+        <nav class="small text-secondary mb-3" aria-label="Breadcrumb">
+            <a class="text-decoration-none" href="{% url 'shop_all' %}">Shop</a><span class="mx-2">/</span><span aria-current="page">Checkout</span>
+        </nav>
+
+        <!-- Steps -->
+        <div class="d-flex align-items-center justify-content-center gap-3 gap-md-5 mb-4">
+            <div class="checkout-step active"><span class="checkout-step-number"><i class="bi bi-bag-check"></i></span><span>Cart</span></div>
+            <span class="text-secondary">······</span>
+            <div class="checkout-step active"><span class="checkout-step-number">2</span><span>Information & Shipping</span></div>
+            <span class="text-secondary d-none d-sm-inline">······</span>
+            <div class="checkout-step d-none d-sm-flex"><span class="checkout-step-number">3</span><span>Payment</span></div>
+        </div>
+
+        <h1 class="h3 fw-bold text-center mb-4">Secure Checkout</h1>
+
+        {% if items %}
+        <div class="row g-3 g-lg-4 justify-content-center">
+            <!-- Left: Form -->
+            <div class="col-lg-7">
+                <form id="place-order-form" method="post" action="{% url 'checkout' %}">
+                {% csrf_token %}
+
+                <!-- Contact -->
+                <section class="checkout-card p-3 p-md-4 mb-3" aria-labelledby="contact-title">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h2 id="contact-title" class="mb-0"><i class="bi bi-envelope me-2 text-success"></i>Contact information</h2>
+                    </div>
+                    <label class="checkout-label d-block mb-1" for="checkout-email">Email address</label>
+                    <input class="form-control checkout-input" id="checkout-email" name="email" type="email" value="{{ form.email.value|default:'' }}" placeholder="you@example.com" autocomplete="email" required>
+                    {% for error in form.email.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    <div class="form-check mt-3">
+                        <input class="form-check-input" id="order-updates" type="checkbox">
+                        <label class="form-check-label small text-secondary" for="order-updates">Email me with occasional updates and offers</label>
+                    </div>
+                </section>
+
+                <!-- Shipping address -->
+                <section class="checkout-card p-3 p-md-4 mb-3" aria-labelledby="shipping-title">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h2 id="shipping-title" class="mb-0"><i class="bi bi-geo-alt me-2 text-success"></i>Shipping destination</h2>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="checkout-label mb-1" for="first-name">First name</label>
+                            <input class="form-control checkout-input" id="first-name" name="first_name" value="{{ form.first_name.value|default:'' }}" autocomplete="given-name" placeholder="First name" required>
+                            {% for error in form.first_name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-6">
+                            <label class="checkout-label mb-1" for="last-name">Last name</label>
+                            <input class="form-control checkout-input" id="last-name" name="last_name" value="{{ form.last_name.value|default:'' }}" autocomplete="family-name" placeholder="Last name" required>
+                            {% for error in form.last_name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-12">
+                            <label class="checkout-label mb-1" for="address">Address</label>
+                            <input class="form-control checkout-input" id="address" name="address" value="{{ form.address.value|default:'' }}" autocomplete="street-address" placeholder="Street address" required>
+                            {% for error in form.address.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="checkout-label mb-1" for="city">City</label>
+                            <input class="form-control checkout-input" id="city" name="city" value="{{ form.city.value|default:'' }}" autocomplete="address-level2" placeholder="City" required>
+                            {% for error in form.city.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="checkout-label mb-1" for="postal-code">Postal code</label>
+                            <input class="form-control checkout-input" id="postal-code" name="postal_code" value="{{ form.postal_code.value|default:'' }}" autocomplete="postal-code" placeholder="Postal code" required>
+                            {% for error in form.postal_code.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-12">
+                            <label class="checkout-label mb-1" for="phone">Phone number</label>
+                            <input class="form-control checkout-input" id="phone" name="phone" value="{{ form.phone.value|default:'' }}" type="tel" autocomplete="tel" placeholder="+855" required>
+                            {% for error in form.phone.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-12">
+                            <label class="checkout-label mb-1" for="notes">Order notes <span class="fw-normal text-secondary">(optional)</span></label>
+                            <textarea class="form-control checkout-input" id="notes" name="notes" rows="2" placeholder="Delivery notes or special instructions…">{{ form.notes.value|default:'' }}</textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Shipping method -->
+                <section class="checkout-card p-3 p-md-4 mb-3" aria-labelledby="shipping-method-title">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 id="shipping-method-title" class="mb-0"><i class="bi bi-truck me-2 text-success"></i>Shipping method</h2>
+                        <span class="small text-success"><i class="bi bi-patch-check me-1"></i>Reliable delivery</span>
+                    </div>
+                    <div class="payment-method selected d-flex align-items-center justify-content-between p-3">
+                        <span><i class="bi bi-box-seam me-2"></i>Standard delivery · 3–5 business days</span>
+                        <span>{% if shipping == 0 %}FREE{% else %}${{ shipping }}.00{% endif %}</span>
+                    </div>
+                </section>
+
+                <!-- Payment -->
+                <section class="checkout-card p-3 p-md-4" aria-labelledby="payment-title">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h2 id="payment-title" class="mb-0"><i class="bi bi-shield-lock me-2 text-success"></i>Payment method</h2>
+                        <span class="small text-secondary"><i class="bi bi-info-circle me-1"></i>Manual transfer</span>
+                    </div>
+                    <div class="payment-method selected p-3"><i class="bi bi-qr-code me-2"></i>KHQR · Bakong</div>
+                    <div class="khqr-payment d-flex flex-column flex-sm-row align-items-center gap-3 p-3 mt-3 text-center text-sm-start">
+                        <img class="khqr-image flex-shrink-0" src="{% static 'app/khqr-payment.png' %}" alt="KHQR payment code">
+                        <div>
+                            <span class="badge text-bg-success mb-2">MANUAL KHQR PAYMENT</span>
+                            <h3 class="h6 fw-bold mb-1">Scan to pay</h3>
+                            <p class="small text-secondary mb-1">Enter the exact order total of <strong>${{ total|floatformat:2 }} USD</strong> in your banking app.</p>
+                            <p class="small text-secondary mb-0">Before confirming, verify the recipient is <strong>KHAN SOVANRITH</strong>.</p>
+                        </div>
+                    </div>
+                    <div class="demo-notice d-flex gap-2 p-3 mt-3"><i class="bi bi-exclamation-circle-fill"></i><span>This static QR does not include your order amount, and payment is not confirmed automatically. Your order stays pending until the merchant verifies the transfer.</span></div>
+                    <button class="btn btn-success w-100 py-2 mt-3" type="submit"><i class="bi bi-qr-code me-2"></i>Place order &amp; view payment instructions</button>
+                </section>
+                </form>
+            </div>
+
+            <!-- Right: Order summary -->
+            <aside class="col-lg-4" aria-label="Order summary">
+                <div class="order-card p-3 p-md-4 sticky-top" style="top: 80px">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h2 class="mb-0">Order summary</h2>
+                        <a href="{% url 'shop_all' %}" class="small text-success">+ Add items</a>
+                    </div>
+
+                    {% if checkout_error %}<div class="alert alert-danger py-2 small" role="alert">{{ checkout_error }}</div>{% endif %}
+
+                    <div class="d-grid gap-3">
+                        {% for item in items %}
+                        <div class="d-flex align-items-start gap-2">
+                            <img class="order-item-image" src="https://images.unsplash.com/{{ item.image }}?auto=format&fit=crop&w=160&q=75" alt="{{ item.name }}">
+                            <div class="flex-grow-1">
+                                <p class="order-item-name mb-1">{{ item.name }}</p>
+                                <p class="order-item-meta mb-2">{{ item.description }}</p>
+                                <!-- Quantity controls -->
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <div class="cart-qty">
+                                        <form action="{% url 'update_cart_quantity' item.id %}" method="post" style="display:contents">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="dec">
+                                            <button type="submit" aria-label="Decrease quantity"><i class="bi bi-dash"></i></button>
+                                        </form>
+                                        <span>{{ item.quantity }}</span>
+                                        <form action="{% url 'update_cart_quantity' item.id %}" method="post" style="display:contents">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="inc">
+                                            <button type="submit" aria-label="Increase quantity"><i class="bi bi-plus"></i></button>
+                                        </form>
+                                    </div>
+                                    <form action="{% url 'remove_from_cart' item.id %}" method="post">
+                                        {% csrf_token %}
+                                        <button class="btn btn-link btn-sm p-0 text-danger text-decoration-none" type="submit" style="font-size:.65rem"><i class="bi bi-trash3 me-1"></i>Remove</button>
+                                    </form>
+                                </div>
+                            </div>
+                            <span class="order-item-price">${{ item.line_total|floatformat:2 }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <hr>
+
+                    <form class="input-group input-group-sm mb-3" action="#" method="get">
+                        <label class="visually-hidden" for="discount-code">Discount code</label>
+                        <input class="form-control" id="discount-code" placeholder="Discount code">
+                        <button class="btn btn-outline-secondary" type="button" disabled>Apply</button>
+                    </form>
+
+                    <div class="d-flex justify-content-between summary-line mb-2"><span>Subtotal</span><span>${{ subtotal|floatformat:2 }}</span></div>
+                    <div class="d-flex justify-content-between summary-line mb-2"><span>Estimated shipping</span><span>{% if shipping == 0 %}FREE{% else %}${{ shipping|floatformat:2 }}{% endif %}</span></div>
+                    <div class="d-flex justify-content-between summary-total pt-3 mt-3"><span>Total (USD)</span><span>${{ total|floatformat:2 }}</span></div>
+                    <p class="text-secondary mt-2 mb-0" style="font-size:.68rem">Taxes, if applicable, are calculated at payment.</p>
+                    <a class="btn btn-outline-success w-100 rounded-pill mt-3" href="{% url 'shop_all' %}"><i class="bi bi-arrow-left me-2"></i>Continue shopping</a>
+                </div>
+            </aside>
+        </div>
+
+        {% else %}
+        <div class="order-card mx-auto p-4 p-md-5 text-center" style="max-width:560px">
+            <i class="bi bi-bag display-4 text-success"></i>
+            <h2 class="h4 mt-3">Your bag is empty</h2>
+            <p class="text-secondary">Add something you love and it will appear here before checkout.</p>
+            <a class="btn btn-success rounded-pill px-4" href="{% url 'shop_all' %}">Browse all goods</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

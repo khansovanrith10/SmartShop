@@ -1,0 +1,106 @@
+{% extends "layout.html" %}
+
+{% block title %}Haven & Home | Thoughtful Goods for Everyday Living{% endblock %}
+
+{% block content %}
+<section class="hero d-flex align-items-center text-white">
+    <div class="container py-5">
+        <div class="hero-content">
+            <p class="eyebrow text-white mb-3">Make room for living</p>
+            <h1>Simple, thoughtful goods for everyday living.</h1>
+            <p class="lead fs-6 mt-3 mb-4">Considered furniture and little details that make a house feel more like home.</p>
+            <a class="btn btn-sage rounded-pill px-4 py-2" href="#collections">Shop the collection <i class="bi bi-arrow-right ms-2"></i></a>
+        </div>
+    </div>
+</section>
+<section class="py-4 py-lg-5 border-bottom">
+    <div class="container">
+        <div class="row g-3 g-lg-0 text-center">
+            <div class="col-6 col-lg-3 benefit py-2"><i class="bi bi-truck benefit-icon"></i><p class="small fw-semibold mb-0 mt-2">Free shipping over $100</p></div>
+            <div class="col-6 col-lg-3 benefit py-2"><i class="bi bi-box-seam benefit-icon"></i><p class="small fw-semibold mb-0 mt-2">Thoughtfully made</p></div>
+            <div class="col-6 col-lg-3 benefit py-2"><i class="bi bi-arrow-repeat benefit-icon"></i><p class="small fw-semibold mb-0 mt-2">Easy, 30-day returns</p></div>
+            <div class="col-6 col-lg-3 benefit py-2"><i class="bi bi-heart benefit-icon"></i><p class="small fw-semibold mb-0 mt-2">Loved in 40,000+ homes</p></div>
+        </div>
+    </div>
+</section>
+
+<section id="collections" class="py-5">
+    <div class="container py-lg-3">
+        <div class="d-flex align-items-end justify-content-between mb-4">
+            <div><p class="eyebrow mb-2">Find your feeling</p><h2 class="section-heading mb-0">Explore our collections</h2></div>
+            <a class="link-dark small fw-semibold d-none d-sm-inline" href="#bestsellers">Shop everything <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row g-3 g-lg-4 ">
+            <div class="col-6 col-lg-3 "><a href="#bestsellers" class="category-card d-block"><div class="image-wrap position-relative"><img class="category-image w-100 rounded-3" src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=700&q=80" alt="Warm and inviting living room"><span class="category-name position-absolute bottom-0 start-0 p-3 p-lg-4 fs-5 fw-semibold">Living</span></div></a></div>
+            <div class="col-6 col-lg-3"><a href="#bestsellers" class="category-card d-block"><div class="image-wrap position-relative"><img class="category-image w-100 rounded-3" src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=700&q=80" alt="Calm bedroom with natural textures"><span class="category-name position-absolute bottom-0 start-0 p-3 p-lg-4 fs-5 fw-semibold">Bedroom</span></div></a></div>
+            <div class="col-6 col-lg-3"><a href="#bestsellers" class="category-card d-block"><div class="image-wrap position-relative"><img class="category-image w-100 rounded-3" src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=700&q=80" alt="Bright dining area with natural wood"><span class="category-name position-absolute bottom-0 start-0 p-3 p-lg-4 fs-5 fw-semibold">Dining</span></div></a></div>
+            <div class="col-6 col-lg-3"><a href="#bestsellers" class="category-card d-block"><div class="image-wrap position-relative"><img class="category-image w-100 rounded-3" src="https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=700&q=80" alt="Sculptural lamp in a cozy interior"><span class="category-name position-absolute bottom-0 start-0 p-3 p-lg-4 fs-5 fw-semibold">Lighting</span></div></a></div>
+        </div>
+    </div>
+</section>
+
+<section id="bestsellers" class="py-5 bg-light">
+    <div class="container py-lg-3">
+        <div class="d-flex align-items-end justify-content-between mb-4">
+            <div><p class="eyebrow mb-2">The pieces you love</p><h2 class="section-heading mb-0">Trending bestsellers</h2></div>
+            <a class="link-dark small fw-semibold d-none d-sm-inline" href="#journal">View all <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row g-3 g-lg-4">
+            <div class="col-6 col-lg-3"><a href="#" class="product-card d-block"><div class="image-wrap position-relative"><img class="product-image rounded-3" src="https://images.unsplash.com/photo-1598300056393-4aac492f4344?auto=format&fit=crop&w=700&q=80" alt="Modern lounge chair"><span class="badge text-bg-light position-absolute top-0 start-0 m-2">Bestseller</span><button class="btn btn-light rounded-circle position-absolute bottom-0 end-0 m-2" aria-label="Add lounge chair to bag"><i class="bi bi-plus-lg"></i></button></div><div class="pt-3"><p class="product-title mb-1">The Everyday Lounge Chair</p><p class="product-note mb-1">Natural oak · Oatmeal linen</p><p class="price mb-0">$489</p></div></a></div>
+            <div class="col-6 col-lg-3"><a href="#" class="product-card d-block"><div class="image-wrap position-relative"><img class="product-image rounded-3" src="https://images.unsplash.com/photo-1499933374294-4584851497cc?auto=format&fit=crop&w=700&q=80" alt="Handmade ceramic tableware"><button class="btn btn-light rounded-circle position-absolute bottom-0 end-0 m-2" aria-label="Add ceramic set to bag"><i class="bi bi-plus-lg"></i></button></div><div class="pt-3"><p class="product-title mb-1">Sunday Morning Ceramic Set</p><p class="product-note mb-1">Hand-finished · Set of 4</p><p class="price mb-0">$68</p></div></a></div>
+            <div class="col-6 col-lg-3"><a href="#" class="product-card d-block"><div class="image-wrap position-relative"><img class="product-image rounded-3" src="https://images.unsplash.com/photo-1616486029423-aaa4789e8c9a?auto=format&fit=crop&w=700&q=80" alt="Neutral linen throw and cushion"><span class="badge text-bg-light position-absolute top-0 start-0 m-2">Loved</span><button class="btn btn-light rounded-circle position-absolute bottom-0 end-0 m-2" aria-label="Add linen throw to bag"><i class="bi bi-plus-lg"></i></button></div><div class="pt-3"><p class="product-title mb-1">Cloud Soft Linen Throw</p><p class="product-note mb-1">100% European flax linen</p><p class="price mb-0">$119</p></div></a></div>
+            <div class="col-6 col-lg-3"><a href="#" class="product-card d-block"><div class="image-wrap position-relative"><img class="product-image rounded-3" src="https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=700&q=80" alt="Minimal table lamp"><button class="btn btn-light rounded-circle position-absolute bottom-0 end-0 m-2" aria-label="Add table lamp to bag"><i class="bi bi-plus-lg"></i></button></div><div class="pt-3"><p class="product-title mb-1">Little Light Table Lamp</p><p class="product-note mb-1">Warm glow · Natural finish</p><p class="price mb-0">$145</p></div></a></div>
+        </div>
+    </div>
+</section>
+<section class="editorial py-5">
+    <div class="container py-lg-3">
+        <div class="row align-items-center g-4 g-lg-5">
+            <div class="col-lg-6"><img class="editorial-image" src="https://images.unsplash.com/photo-1493857671505-72967e2e2760?auto=format&fit=crop&w=1200&q=85" alt="Artisan carefully making a handmade ceramic piece"></div>
+            <div class="col-lg-5 offset-lg-1 py-3">
+                <p class="eyebrow mb-3">Made with intention</p>
+                <h2 class="section-heading mb-3">A little more meaning in the everyday.</h2>
+                <p class="text-secondary lh-lg mb-4">We partner with independent makers who believe the things we live with should be made to last, feel good, and do a little good along the way.</p>
+                <a class="btn btn-sage rounded-pill px-4 py-2" href="#journal">Our story <i class="bi bi-arrow-right ms-2"></i></a>
+                <a class="btn btn-outline-dark rounded-pill px-4 py-2 ms-sm-2 mt-2 mt-sm-0" href="#bestsellers">Meet the makers</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container py-lg-3">
+        <div class="text-center mb-4 mb-lg-5"><p class="eyebrow mb-2">A home for everyone</p><h2 class="section-heading mb-0">Loved in 40,000+ homes</h2></div>
+        <div class="row g-3">
+            <div class="col-md-4"><div class="stat-card p-4 p-lg-5"><div class="text-warning mb-3">★★★★★</div><p class="lh-lg">“The quality is even better than I expected. Every piece feels considered and it has made our living room feel like us.”</p><p class="small fw-semibold mb-0">Mia R. <span class="text-secondary fw-normal">· Verified customer</span></p></div></div>
+            <div class="col-md-4"><div class="stat-card p-4 p-lg-5"><div class="text-warning mb-3">★★★★★</div><p class="lh-lg">“Beautifully made, thoughtfully packaged, and delivered with care. I already have my next few favorites saved.”</p><p class="small fw-semibold mb-0">James T. <span class="text-secondary fw-normal">· Verified customer</span></p></div></div>
+            <div class="col-md-4"><div class="stat-card p-4 p-lg-5"><div class="text-warning mb-3">★★★★★</div><p class="lh-lg">“A lovely experience from start to finish. The small details make all the difference, and the materials feel wonderful.”</p><p class="small fw-semibold mb-0">Sophie L. <span class="text-secondary fw-normal">· Verified customer</span></p></div></div>
+        </div>
+    </div>
+</section>
+
+<section id="journal" class="py-5 bg-light">
+    <div class="container py-lg-3">
+        <div class="d-flex align-items-end justify-content-between mb-4">
+            <div><p class="eyebrow mb-2">A little inspiration</p><h2 class="section-heading mb-0">Spaces that feel like home</h2></div>
+            <a class="link-dark small fw-semibold d-none d-sm-inline" href="#">Follow us <i class="bi bi-instagram ms-1"></i></a>
+        </div>
+        <div class="row g-3">
+            <div class="col-6 col-lg"><img class="journal-image w-100 rounded-3" src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=600&q=75" alt="Sunlit neutral bedroom"></div>
+            <div class="col-6 col-lg"><img class="journal-image w-100 rounded-3" src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=600&q=75" alt="Relaxed living room"></div>
+            <div class="col-6 col-lg"><img class="journal-image w-100 rounded-3" src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=600&q=75" alt="Natural wood dining space"></div>
+            <div class="col-6 col-lg"><img class="journal-image w-100 rounded-3" src="https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=600&q=75" alt="Cozy home decor details"></div>
+            <div class="col-6 col-lg d-none d-lg-block"><img class="journal-image w-100 rounded-3" src="https://images.unsplash.com/photo-1616486029423-aaa4789e8c9a?auto=format&fit=crop&w=600&q=75" alt="Soft, natural home textiles"></div>
+        </div>
+    </div>
+</section>
+
+<section class="newsletter py-5">
+    <div class="container">
+        <div class="row align-items-center justify-content-between g-4">
+            <div class="col-lg-6"><p class="eyebrow mb-2">A note from us</p><h2 class="h3 mb-2">Good things, delivered occasionally.</h2><p class="text-secondary mb-0">Get first looks, thoughtful stories, and 10% off your first order.</p></div>
+            <div class="col-lg-5"><form class="input-group" action="#" method="get"><label class="visually-hidden" for="newsletter-email">Email address</label><input id="newsletter-email" class="form-control py-3" type="email" placeholder="Your email address"><button class="btn btn-sage px-4" type="submit">Sign me up</button></form></div>
+        </div>
+    </div>
+</section>
+{% endblock content %}
